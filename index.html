@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>라로 포인트 관리</title>
+    <style>
+        /* 부드러운 파스텔톤 컬러칩 세팅 */
+        :root {
+            --bg-color: #f8fafc;
+            --card-raon: #fff3e0; /* 따뜻한 파스텔 오렌지 (사자 느낌) */
+            --card-roun: #e0f7fa; /* 시원한 파스텔 민트블루 (바다 문어 느낌) */
+            --btn-success: #e8f5e9; /* 파스텔 그린 */
+            --btn-danger: #ffebee; /* 파스텔 레드 */
+            --text-color: #2c3e50;
+            --border-color: #edf2f7;
+        }
+
+        /* 모바일 화면 삐져나옴 방지 기본 세팅 */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Malgun Gothic', -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin: 15px 0 25px 0;
+            color: #4a5568;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        /* 모바일 화면 중앙 메인 컨테이너 고정 */
+        .container {
+            width: 100%;
+            max-width: 430px; /* 최신 스마트폰 가로폭에 최적화 */
+            background: white;
+            padding: 20px;
+            border-radius: 24px;
+            box-shadow: 0 8px 24px rgba(149, 157, 165, 0.1);
+        }
+
+        .screen { display: none; }
+        .active { display: block !important; }
+
+        /* [변경 포인트 1] 첫번째 화면 캐릭터 카드 디자인 */
+        .user-card {
+            width: 100%;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            margin: 16px 0;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+            transition: transform 0.1s ease;
+        }
+
+        .user-card:active {
+            transform: scale(0.97);
+        }
+
+        .raon-card { background-color: var(--card-raon); }
+        .roun-card { background-color: var(--card-roun); }
+
+        /* 캐릭터 이미지와 이름 정렬 */
+        .profile-zone {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .profile-img {
+            width: 65px;
+            height: 65px;
+            object-fit: contain;
+        }
+
+        .profile-name {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #2d3748;
+        }
+
+        .score-badge {
+            background: white;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #4a5568;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            white-space: nowrap; /* 점수 글자 줄바꿈 방지 */
+        }
+
+        /* 두번째 화면 스타일 */
+        .header-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+
+        #current-user-title {
+            font-size: 1.3rem;
+            color: #2d3748;
+            word-break: keep-all; /* 단어 단위 줄바꿈으로 깔끔하게 */
+        }
+
+        .btn-back {
+            background-color: #edf2f7;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            color: #4a5568;
+            white-space: nowrap;
+        }
+
+        /* 날짜 선택 존 */
+        .date-selector-zone {
+            background-color: #f0fdf4; /* 연한 파스텔 초록 배경 */
+            padding: 12px;
+            border-radius: 16px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .date-label {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #166534;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .input-date {
+            width: 100%;
+            padding: 10px;
+            font-size: 1.1rem;
+            border: 2px solid #bbf7d0;
+            border-radius: 10px;
+            box-sizing: border-box;
+            text-align: center;
+            font-family: inherit;
+            color: #1e293b;
+            background-color: white;
+        }
+
+        /* [변경 포인트 2] 모바일 입력창 글자 잘림 방지 배치 */
+        .input-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+            background-color: #fafafa;
+            padding: 12px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .input-row { 
+            display: flex; 
+            gap: 8px; 
+        }
+        
+        .input-form input {
+            padding: 12px;
+            font-size: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            background-color: white;
+            color: var(--text-color);
+        }
+
+        .input-task { 
+            flex: 1; 
+            min-width: 0; /* flex 공간 안에서 글자가 늘어나 폭이 깨지는 현상 방지 */
+        }
+        
+        .input-point { 
+            width: 75px; 
+            text-align: center;
+        }
+
+        .btn-add {
+            background-color: #ccfbf1; /* 부드러운 파스텔 민트색 */
+            color: #115e59;
+            border: none;
+            padding: 14px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        /* 리스트 목록 디자인 */
+        .list-title {
+            font-size: 1rem;
+            font-weight: bold;
+            margin: 15px 0 10px 4px;
+            color: #718096;
+        }
+
+        .point-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #ffffff;
+            padding: 14px;
+            border: 2px solid var(--border-color);
+            border-radius: 14px;
+            margin-bottom: 10px;
+            font-size: 1.05rem;
+            cursor: pointer;
+            gap: 10px;
+        }
+
+        .point-item.checked {
+            background-color: #f0fdf4;
+            border-color: #bbf7d0;
+            color: #166534;
+        }
+        
+        .point-item.checked .point-task-text {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .point-item input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            flex-shrink: 0; /* 체크박스가 찌그러지지 않도록 보호 */
+            cursor: pointer;
+        }
+
+        .item-left { 
+            display: flex; 
+            align-items: center; 
+            gap: 10px;
+            min-width: 0; /* 내부 텍스트 말줄임 및 반응형 작동 유도 */
+            flex: 1;
+        }
+
+        .point-task-text {
+            word-break: break-all; /* 영문/이모지 등이 길어져도 자동 줄바꿈 처리 */
+            font-weight: 500;
+        }
+        
+        .item-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .point-value { 
+            font-weight: bold; 
+            color: #db2777; /* 부드러운 다크 핑크 */
+            font-size: 1.1rem;
+            white-space: nowrap;
+        }
+
+        .btn-delete {
+            background-color: var(--btn-danger);
+            border: none;
+            color: #e11d48;
+            padding: 6px 10px;
+            font-size: 0.85rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>라로 포인트 관리</h1>
+
+    <div class="container">
+        <div id="screen1" class="screen active">
+            <button class="user-card raon-card" onclick="openDetail('RAON')">
+                <div class="profile-zone">
+                    <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f981/512.webp" alt="사자" class="profile-img">
+                    <span class="profile-name">RAON</span>
+                </div>
+                <span id="score-RAON" class="score-badge">0점</span>
+            </button>
+            
+            <button class="user-card roun-card" onclick="openDetail('ROUN')">
+                <div class="profile-zone">
+                    <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f419/512.webp" alt="문어" class="profile-img">
+                    <span class="profile-name">ROUN</span>
+                </div>
+                <span id="score-ROUN" class="score-badge">0점</span>
+            </button>
+        </div>
+
+        <div id="screen2" class="screen">
+            <div class="header-area">
+                <h2 id="current-user-title">이름</h2>
+                <button class="btn-back" onclick="goBack()">◀ 돌아가기</button>
+            </div>
+
+            <div class="date-selector-zone">
+                <span class="date-label">📅 점수를 기록할 날짜 선택</span>
+                <input type="date" id="input-date" class="input-date" onchange="onDateChange()">
+            </div>
+
+            <div class="input-form">
+                <div class="input-row">
+                    <input type="text" id="input-task" class="input-task" placeholder="새로운 공통 미션 입력">
+                    <input type="number" id="input-point" class="input-point" placeholder="점수" value="10">
+                </div>
+                <button class="btn-add" onclick="addSharedTask()">모든 화면에 항목 추가하기</button>
+            </div>
+
+            <div class="list-title" id="list-date-title">오늘의 항목</div>
+            <div id="point-list-container"></div>
+        </div>
+    </div>
+
+    <script>
+        let appData = JSON.parse(localStorage.getItem('laroFinalSortedData2'));
+        
+        if (!appData || !appData.sharedTasks || !appData.checkedHistory) {
+            appData = {
+                sharedTasks: [
+                    { id: 1, task: "독서 30분", score: 15 },
+                    { id: 2, task: "방 청소하기", score: 10 },
+                    { id: 3, task: "스스로 양치하기", score: 5 }
+                ],
+                checkedHistory: {
+                    RAON: {},
+                    ROUN: {}
+                }
+            };
+            localStorage.setItem('laroFinalSortedData2', JSON.stringify(appData));
+        }
+
+        let currentTarget = ""; 
+        let selectedDate = "";  
+
+        setTodayDate();
+        updateMainScores();
+
+        function setTodayDate() {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            selectedDate = `${year}-${month}-${day}`;
+            document.getElementById('input-date').value = selectedDate;
+        }
+
+        function openDetail(name) {
+            currentTarget = name;
+            let emoji = name === 'RAON' ? '🦁' : '🐙';
+            document.getElementById('current-user-title').innerText = `${emoji} ${name}의 포인트`;
+            
+            document.getElementById('screen1').classList.remove('active');
+            document.getElementById('screen2').classList.add('active');
+            
+            setTodayDate(); 
+            sortTasks();
+            renderList();
+        }
+
+        function goBack() {
+            document.getElementById('screen2').classList.remove('active');
+            document.getElementById('screen1').classList.add('active');
+            updateMainScores();
+        }
+
+        function onDateChange() {
+            selectedDate = document.getElementById('input-date').value;
+            renderList();
+        }
+
+        function sortTasks() {
+            appData.sharedTasks.sort((a, b) => a.task.localeCompare(b.task, 'ko'));
+        }
+
+        function renderList() {
+            const container = document.getElementById('point-list-container');
+            container.innerHTML = "";
+            
+            document.getElementById('list-date-title').innerText = `📅 ${selectedDate} 의 체크 리스트`;
+
+            if (!appData.checkedHistory[currentTarget]) {
+                appData.checkedHistory[currentTarget] = {};
+            }
+            const currentDayHistory = appData.checkedHistory[currentTarget][selectedDate] || [];
+
+            appData.sharedTasks.forEach((item) => {
+                const isChecked = currentDayHistory.includes(item.id);
+
+                const itemDiv = document.createElement('div');
+                itemDiv.className = `point-item ${isChecked ? 'checked' : ''}`;
+                itemDiv.onclick = () => toggleCheck(item.id);
+
+                itemDiv.innerHTML = `
+                    <div class="item-left">
+                        <input type="checkbox" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation(); toggleCheck(${item.id});">
+                        <span class="point-task-text">${item.task}</span>
+                    </div>
+                    <div class="item-right">
+                        <span class="point-value">+${item.score}점</span>
+                        <button class="btn-delete" onclick="event.stopPropagation(); deleteSharedTask(${item.id});">❌</button>
+                    </div>
+                `;
+                container.appendChild(itemDiv);
+            });
+        }
+
+        function addSharedTask() {
+            const taskInput = document.getElementById('input-task');
+            const pointInput = document.getElementById('input-point');
+
+            if (!taskInput.value.trim()) {
+                alert('항목 이름을 입력해주세요!');
+                return;
+            }
+
+            const newId = appData.sharedTasks.length > 0 ? Math.max(...appData.sharedTasks.map(t => t.id)) + 1 : 1;
+
+            const newTask = {
+                id: newId,
+                task: taskInput.value.trim(),
+                score: parseInt(pointInput.value) || 0
+            };
+
+            appData.sharedTasks.push(newTask);
+            sortTasks();
+            saveData();
+            renderList();
+
+            taskInput.value = "";
+            pointInput.value = "10";
+        }
+
+        function deleteSharedTask(id) {
+            if (confirm("이 항목을 정말 삭제할까요?\n(상대방 화면에서도 같이 지워집니다)")) {
+                appData.sharedTasks = appData.sharedTasks.filter(task => task.id !== id);
+                
+                ['RAON', 'ROUN'].forEach(name => {
+                    if (appData.checkedHistory[name]) {
+                        for (const date in appData.checkedHistory[name]) {
+                            appData.checkedHistory[name][date] = appData.checkedHistory[name][date].filter(checkedId => checkedId !== id);
+                        }
+                    }
+                });
+
+                saveData();
+                renderList();
+            }
+        }
+
+        function toggleCheck(taskId) {
+            if (!appData.checkedHistory[currentTarget]) {
+                appData.checkedHistory[currentTarget] = {};
+            }
+            if (!appData.checkedHistory[currentTarget][selectedDate]) {
+                appData.checkedHistory[currentTarget][selectedDate] = [];
+            }
+
+            const history = appData.checkedHistory[currentTarget][selectedDate];
+            const index = history.indexOf(taskId);
+
+            if (index > -1) {
+                history.splice(index, 1); 
+            } else {
+                history.push(taskId); 
+            }
+
+            saveData();
+            renderList();
+        }
+
+        function saveData() {
+            localStorage.setItem('laroFinalSortedData2', JSON.stringify(appData));
+        }
+
+        function updateMainScores() {
+            ['RAON', 'ROUN'].forEach(name => {
+                const userHistory = appData.checkedHistory[name] || {};
+                let totalScore = 0;
+
+                for (const date in userHistory) {
+                    const checkedIds = userHistory[date] || [];
+                    checkedIds.forEach(id => {
+                        const task = appData.sharedTasks.find(t => t.id === id);
+                        if (task) {
+                            totalScore += task.score;
+                        }
+                    });
+                }
+
+                const scoreBadge = document.getElementById(`score-${name}`);
+                if (scoreBadge) {
+                    scoreBadge.innerText = `${totalScore}점`;
+                }
+            });
+        }
+    </script>
+</body>
+</html>
